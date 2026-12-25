@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:match*",
-      "destination": "https://arachgym-api.onrender.com/api/:match*"
+      "destination": "https://arachgymapi.arachtech.am/api/:match*"
     }
   ]
 }
