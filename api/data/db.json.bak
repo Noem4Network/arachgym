@@ -1,0 +1,20 @@
+{
+  "users": [
+    {
+      "id": "8W0nJUr85f0vDeJS",
+      "name": "edsad",
+      "created": "2026-12-25T12:30:50.505Z",
+      "pw": {
+        "h": "$scrypt$v=1$ln=15,r=8,p=1$Zxfu9gixy6IZEJblAHeEaw==$0PUW3c2R3ulV5rsEbDJBYrZLnl7/S5hiKJV8tWis/aM=",
+        "set": "2026-12-25T12:30:50.505Z"
+      },
+      "email": "ds@sd.com",
+      "admin": true,
+      "lastPull": 1798215440071
+    }
+  ],
+  "creds": [],
+  "subs": [],
+  "invites": [],
+  "deviceLinks": []
+}

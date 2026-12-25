@@ -1,7 +1,9 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useStore } from '../store/useStore.js'
+import { useCoaching } from '../store/useCoaching.js'
 import { effectiveRoutineIds, effectiveRoutines } from '../lib/history.js'
+import { resolvePrescribedEx } from '../lib/starter-programs.js'
 import { todayISO } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
@@ -33,16 +35,32 @@ export default function TabBar({ onStart }) {
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
   const isGuest = useStore(s => s.isGuest())
+  const role = useCoaching(s => s.role)
+  const studentScheduleDays = useCoaching(s => s.studentScheduleDays)
+  const beginWorkout = useStore(s => s.beginWorkout)
+  const isStudent = role === 'student'
+  const isTrainer = role !== 'student'
   // With the connection banner switched off, a sync problem shows as a dot on Home, the tab
   // Settings lives under (#369, #330).
   const trouble = useConnectionTrouble()
   if (!user && !isGuest) return null
   const cur = loc.pathname.split('/')[1] || 'home'
-  const on = k => cur === k || (cur === 'history' && k === 'stats') || (cur === 'settings' && k === 'home') || (cur === 'muscles' && k === 'library') || (cur === 'structural-balance' && k === 'stats')
+  const on = k => cur === k || (cur === 'history' && k === 'stats') || (cur === 'settings' && k === 'home') || (cur === 'muscles' && k === 'library') || (cur === 'structural-balance' && k === 'stats') || (cur === 'clients' && k === 'home') || (cur === 'schedule' && k === 'plan') || (cur === 'calendar' && k === 'plan')
 
   const running = !!S.active && cur !== 'workout' && !S.active.editingWorkoutId && !S.active.backfill && S.active.start > 0
   const startWorkout = () => {
     if (!S.active) {
+      if (isStudent) {
+        const plan = studentScheduleDays?.[todayISO()]
+        if (plan && !plan.isEmpty && !plan.isRest && Array.isArray(plan.prescribedExercises) && plan.prescribedExercises.length) {
+          const ex = plan.prescribedExercises.map(resolvePrescribedEx).filter(Boolean).map(p => ({ id: p.id, sets: p.sets, reps: p.reps, rest: p.rest, note: p.note }))
+          if (typeof beginWorkout === 'function') {
+            beginWorkout({ id: plan.templateId || plan.id || `assigned_${todayISO()}`, name: plan.title || 'Assigned Workout', ex, programLocked: true })
+          }
+          nav('/workout')
+          return
+        }
+      }
       // A weekday can hold several routines; start the combined session if any of them has
       // exercises, otherwise fall through to the picker.
       if (effectiveRoutines(S, todayISO()).some(r => r.ex.length)) { onStart(effectiveRoutineIds(S, todayISO())); return }
@@ -52,8 +70,8 @@ export default function TabBar({ onStart }) {
 
   return (
     <nav id="tabbar">
-      <Tab active={on('home')} icon="house" label={t('Home')} dot={trouble} onClick={() => nav('/home')} />
-      <Tab active={on('plan')} icon="calendar" label={t('Plan')} onClick={() => nav('/plan')} />
+      <Tab active={on('home')} icon="house" label={isTrainer ? t('Clients') : isStudent ? t('Today') : t('Home')} dot={trouble} onClick={() => nav(isTrainer ? '/clients' : '/home')} />
+      <Tab active={on('plan')} icon="calendar" label={isStudent ? t('Schedule') : isTrainer ? t('Calendar') : t('Plan')} onClick={() => nav(isStudent ? '/schedule' : isTrainer ? '/calendar' : '/plan')} />
       {/* On the workout screen itself there is nothing to resume, so the button reads as the
           tab it is and stays lit (#29); anywhere else it brings you back to the exercise you
           were on — the marker is kept in S.active.cur and never moves on its own (#21). The

@@ -1,0 +1,504 @@
+/* frontend/src/coaching.css — Trainer Studio & Student Portal Styles
+ * Built on ArachGym's Midnight Slate & Electric Cyan CSS variables with light-mode parity.
+ */
+
+.trainer-sidebar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  body.trainer-studio-shell .trainer-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 248px;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 14px;
+    background: var(--bg-el, #14161c);
+    border-right: 1px solid var(--sep, rgba(255, 255, 255, 0.08));
+    overflow-y: auto;
+  }
+
+  body.trainer-studio-shell .trainer-main-viewport {
+    margin-left: 248px;
+    max-width: none !important;
+    width: calc(100% - 248px);
+    padding: 20px 28px 96px;
+  }
+
+  body.trainer-studio-shell #tabbar {
+    display: none;
+  }
+}
+
+.trainer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.trainer-wordmark {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.1;
+}
+.trainer-wordmark .accent {
+  color: var(--blue, #00e5ff);
+}
+.trainer-studio-sub {
+  font-size: 11px;
+  color: var(--muted, #9aa0ae);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 165px;
+}
+
+.trainer-client-switcher {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--surface, #232630);
+}
+.trainer-switch-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted, #9aa0ae);
+  font-weight: 600;
+}
+.trainer-select {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.trainer-active-meta {
+  display: flex;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted, #9aa0ae);
+  font-variant-numeric: tabular-nums;
+}
+
+.trainer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.trainer-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink, #f4f6fa);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 160ms ease, color 160ms ease;
+}
+.trainer-nav-item:hover {
+  background: var(--surface-2, #2e3240);
+}
+.trainer-nav-item.is-active {
+  background: rgba(0, 229, 255, 0.14);
+  color: var(--blue, #00e5ff);
+  font-weight: 600;
+}
+
+.trainer-quick-links {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sep, rgba(255, 255, 255, 0.08));
+}
+.trainer-mini-link {
+  border: 0;
+  background: transparent;
+  color: var(--muted, #9aa0ae);
+  font-size: 13px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+.trainer-mini-link:hover {
+  background: var(--surface, #232630);
+  color: var(--ink, #f4f6fa);
+}
+
+/* Shared Coaching Layouts */
+.trainer-page,
+.student-page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.coach-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.coach-back-link {
+  border: 0;
+  background: transparent;
+  color: var(--blue, #00e5ff);
+  font-size: 13px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.coach-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.coach-kpi {
+  padding: 14px 16px;
+}
+.coach-kpi-clickable {
+  cursor: pointer;
+}
+.coach-kpi-alert {
+  border: 1px solid rgba(255, 109, 0, 0.5);
+}
+.coach-kpi-val {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.coach-kpi-lbl {
+  font-size: 12px;
+  color: var(--muted, #9aa0ae);
+  margin-top: 4px;
+}
+
+.coach-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+
+.coach-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+.coach-three-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.coach-starter-card {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-2, #2e3240);
+}
+
+.coach-roster .coach-client-row {
+  cursor: pointer;
+  gap: 12px;
+}
+.coach-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.16);
+  color: var(--blue, #00e5ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.coach-row-right {
+  text-align: right;
+  min-width: 68px;
+}
+.coach-adh {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.coach-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.coach-badge-cyan { background: rgba(0, 229, 255, 0.16); color: var(--blue, #00e5ff); }
+.coach-badge-green { background: rgba(48, 209, 88, 0.18); color: #30d158; }
+.coach-badge-orange { background: rgba(255, 109, 0, 0.18); color: #ff6d00; }
+.coach-badge-red { background: rgba(255, 69, 58, 0.18); color: #ff453a; }
+.coach-badge-dim { background: var(--surface-2, #2e3240); color: var(--muted, #9aa0ae); }
+
+/* Invite + PIN */
+.coach-invite-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 78vh;
+  text-align: center;
+}
+.coach-brand-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  margin: 0 0 18px;
+}
+.coach-pin-card {
+  text-align: center;
+  padding: 24px 20px;
+}
+.coach-pin-input {
+  text-align: center;
+  font-size: 26px;
+  letter-spacing: 0.35em;
+  font-weight: 700;
+  padding: 12px;
+}
+.coach-pin-readout {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+.coach-error-text {
+  color: var(--red, #ff453a);
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+/* Sheets & forms */
+.coach-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.coach-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+.coach-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.coach-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.coach-btn-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.coach-empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 24px;
+}
+.coach-qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.coach-qr-frame {
+  background: #ffffff;
+  padding: 12px;
+  border-radius: 14px;
+}
+.coach-copy-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.coach-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+.coach-picker-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-2, #2e3240);
+  color: var(--ink, #f4f6fa);
+  cursor: pointer;
+  text-align: left;
+}
+.coach-picker-item:hover {
+  background: var(--surface-3, #3b4052);
+}
+
+/* Calendar grids */
+.coach-week-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.coach-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.coach-day-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.coach-cal-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 92px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--sep, rgba(255, 255, 255, 0.08));
+  background: var(--surface, #232630);
+  color: var(--ink, #f4f6fa);
+  cursor: pointer;
+  text-align: left;
+}
+.coach-cal-readonly {
+  cursor: default;
+}
+.coach-cal-cell.is-today {
+  border-color: var(--blue, #00e5ff);
+}
+.coach-cal-cell.is-done {
+  border-color: rgba(48, 209, 88, 0.55);
+}
+.coach-cal-cell.is-rest {
+  opacity: 0.72;
+}
+.coach-cal-date {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.coach-cal-title {
+  font-weight: 600;
+  font-size: 13px;
+}
+.coach-ex-bullets {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
+/* Student week strip */
+.coach-week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.coach-strip-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  border: 1px solid var(--sep, rgba(255, 255, 255, 0.08));
+  background: var(--surface, #232630);
+  color: var(--ink, #f4f6fa);
+  cursor: pointer;
+}
+.coach-strip-day.is-today {
+  border-color: var(--blue, #00e5ff);
+}
+.coach-strip-day.is-done {
+  border-color: rgba(48, 209, 88, 0.6);
+}
+.coach-strip-dot {
+  font-size: 12px;
+  line-height: 1;
+  color: var(--blue, #00e5ff);
+}
+.coach-strip-day.is-done .coach-strip-dot {
+  color: #30d158;
+}
+
+/* Feedback & Reports */
+.coach-workout-item {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.coach-feedback-bubble {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(0, 229, 255, 0.1);
+}
+.coach-reply-row {
+  display: flex;
+  gap: 8px;
+}
+.coach-report-preview {
+  white-space: pre-wrap;
+  background: var(--surface-2, #2e3240);
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+}
+.coach-tpl-ex-row {
+  align-items: flex-start;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .coach-month-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .coach-form-row {
+    grid-template-columns: 1fr;
+  }
+}

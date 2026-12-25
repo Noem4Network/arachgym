@@ -31,6 +31,7 @@ import {
 } from './passkeys-store.js';
 import { createDeviceLink, findDeviceLink, burnDeviceLink, dropDeviceLinks } from './device-link.js';
 import { createMediaStore, mediaLimits, mediaConfig, MediaError, HASH_RE } from './media.js';
+import { createCoachingApi } from './coaching-api.js';
 import { effectiveRoutineId } from './queue.js';
 import { stampPut } from './sync-stamps.js';
 import { atomicWrite as durableWrite } from './durable.js';
@@ -1940,7 +1941,7 @@ const routes = {
       ...(DEFAULT_LANG ? { default_lang: DEFAULT_LANG } : {}),
       // Public like the two flags above: the caps are not a secret, and the absence of the
       // block is how the app knows this server does not take photos and videos at all.
-      ...(MEDIA_ON ? { media: mediaConfig(MEDIA_LIMITS) } : {}),
+      ...(MEDIA_ON ? { media: mediaConfig(MEDIA_LIMITS) } : { media: coachingApi.getMediaLimits() }),
       ...(readSession(req) ? { coach: coachConfig.publicConfig() } : {})
     });
   },
@@ -2705,6 +2706,14 @@ function bodyDeadline(req) {
 // The Capacitor WebView origins of the Android and iOS app.
 const APP_ORIGINS = new Set(['https://localhost', 'capacitor://localhost', 'http://localhost']);
 
+const coachingApi = createCoachingApi({
+  dataDir: DATA,
+  origin: ORIGIN,
+  sessionDays: SESSION_DAYS,
+  getTrainerUser: req => readSession(req),
+  isAdminUser: u => isAdmin(u),
+});
+
 const server = http.createServer(async (req, res) => {
   bodyDeadline(req);
   // Same-origin (the deployed nginx-proxied web app) never triggers CORS, so this only matters
@@ -2740,6 +2749,14 @@ const server = http.createServer(async (req, res) => {
   // above stays a plain lookup, and so csrfOk and the catch-all see one name for every file.
   const mm = /^\/api\/media\/([0-9a-f]{64})$/.exec(url.pathname);
   if (mm) { key = req.method + ' /api/media/{hash}'; req.mediaHash = mm[1]; }
+  // Coaching platform routes (trainer studio, student mini-profile, invite/PIN, schedules, check-ins)
+  try {
+    const handled = await coachingApi.handle(req, res, url);
+    if (handled) return;
+  } catch (e) {
+    if (!res.headersSent) json(res, e.status || 500, { error: e.message || 'coaching api error' });
+    return;
+  }
   const handler = routes[key];
   if (!handler) return json(res, 404, { error: 'not found' });
   if (!csrfOk(req, key)) {

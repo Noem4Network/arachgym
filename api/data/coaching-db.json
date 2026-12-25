@@ -1,0 +1,355 @@
+{
+  "trainerProfiles": {},
+  "templates": {
+    "8W0nJUr85f0vDeJS": {
+      "routines": [
+        {
+          "id": "tpl_ppl-6_push-a_v5jx",
+          "name": "Push A (Chest Focus)",
+          "ex": [
+            {
+              "id": "Barbell_Bench_Press_-_Medium_Grip",
+              "name": "barbell bench press - medium grip",
+              "sets": 4,
+              "reps": "6-8",
+              "rest": 150,
+              "note": "Retract shoulder blades, drive feet into floor, lower bar with control to mid-chest."
+            },
+            {
+              "id": "Barbell_Incline_Bench_Press_-_Medium_Grip",
+              "name": "barbell incline bench press - medium grip",
+              "sets": 3,
+              "reps": "8-10",
+              "rest": 120,
+              "note": "Set bench to 30°; touch upper chest cleanly and keep elbows at ~45°."
+            },
+            {
+              "id": "Cable_Seated_Lateral_Raise",
+              "name": "cable seated lateral raise",
+              "sets": 3,
+              "reps": "12-15",
+              "rest": 60,
+              "note": "Lead with elbows slightly forward in the scapular plane."
+            },
+            {
+              "id": "Cable_Crossover",
+              "name": "cable crossover",
+              "sets": 3,
+              "reps": "12-15",
+              "rest": 60,
+              "note": "Soft bend in elbows; squeeze hands together in front of your lower chest."
+            },
+            {
+              "id": "Cable_Rope_Overhead_Triceps_Extension",
+              "name": "cable rope overhead triceps extension",
+              "sets": 3,
+              "reps": "10-12",
+              "rest": 75,
+              "note": "Keep ribs down and flare rope slightly at the top."
+            }
+          ],
+          "sourceProgram": "ppl-6",
+          "updatedAt": 1798215477734
+        },
+        {
+          "id": "tpl_ppl-6_pull-a_g4bb",
+          "name": "Pull A (Back Width)",
+          "ex": [
+            {
+              "id": "Barbell_Deadlift",
+              "name": "barbell deadlift",
+              "sets": 3,
+              "reps": "5-6",
+              "rest": 180,
+              "note": "Bar over mid-foot, brace hard, push the floor away with flat back."
+            },
+            {
+              "id": "Close-Grip_Front_Lat_Pulldown",
+              "name": "close-grip front lat pulldown",
+              "sets": 3,
+              "reps": "8-12",
+              "rest": 90,
+              "note": "Lean slightly back; drive elbows down into your sides."
+            },
+            {
+              "id": "Bent_Over_Two-Dumbbell_Row",
+              "name": "bent over two-dumbbell row",
+              "sets": 3,
+              "reps": "10-12",
+              "rest": 90,
+              "note": "Keep torso still and drive elbows back toward your hips."
+            },
+            {
+              "id": "Face_Pull",
+              "name": "face pull",
+              "sets": 3,
+              "reps": "15-20",
+              "rest": 60,
+              "note": "Pull rope toward forehead with thumbs back and external rotation."
+            },
+            {
+              "id": "Barbell_Curl",
+              "name": "barbell curl",
+              "sets": 3,
+              "reps": "8-12",
+              "rest": 75,
+              "note": "Pin elbows to ribs; no hip swing on the way up."
+            }
+          ],
+          "sourceProgram": "ppl-6",
+          "updatedAt": 1798215477734
+        },
+        {
+          "id": "tpl_ppl-6_legs-a_lfpn",
+          "name": "Legs A (Quad Focus)",
+          "ex": [
+            {
+              "id": "Barbell_Full_Squat",
+              "name": "barbell full squat",
+              "sets": 4,
+              "reps": "6-8",
+              "rest": 180,
+              "note": "Big breath, brace core, knees track over toes to full depth."
+            },
+            {
+              "id": "Romanian_Deadlift",
+              "name": "romanian deadlift",
+              "sets": 3,
+              "reps": "8-10",
+              "rest": 120,
+              "note": "Push hips straight back, keep bar close to legs until hamstring stretch."
+            },
+            {
+              "id": "Leg_Extensions",
+              "name": "leg extensions",
+              "sets": 3,
+              "reps": "12-15",
+              "rest": 75,
+              "note": "Lock out cleanly for 1 second at the top, lower in 2–3 seconds."
+            },
+            {
+              "id": "Barbell_Seated_Calf_Raise",
+              "name": "barbell seated calf raise",
+              "sets": 4,
+              "reps": "12-15",
+              "rest": 60,
+              "note": "Pause at bottom to kill bounce and maximize calf stretch."
+            },
+            {
+              "id": "Hanging_Leg_Raise",
+              "name": "hanging leg raise",
+              "sets": 3,
+              "reps": "10-15",
+              "rest": 60,
+              "note": "Curl pelvis up at the top—don’t just swing your legs."
+            }
+          ],
+          "sourceProgram": "ppl-6",
+          "updatedAt": 1798215477734
+        },
+        {
+          "id": "tpl_ppl-6_push-b_xh30",
+          "name": "Push B (Shoulder Focus)",
+          "ex": [
+            {
+              "id": "Dumbbell_Shoulder_Press",
+              "name": "dumbbell shoulder press",
+              "sets": 4,
+              "reps": "8-10",
+              "rest": 120,
+              "note": "Lower dumbbells to ear level and press slightly inward overhead."
+            },
+            {
+              "id": "Decline_Dumbbell_Bench_Press",
+              "name": "decline dumbbell bench press",
+              "sets": 3,
+              "reps": "8-12",
+              "rest": 90,
+              "note": "Control the stretch at the bottom and press dumbbells up in a slight arc."
+            },
+            {
+              "id": "Cable_Chest_Press",
+              "name": "cable chest press",
+              "sets": 3,
+              "reps": "10-12",
+              "rest": 90,
+              "note": "Keep ribs down and press straight forward without shrugging shoulders."
+            },
+            {
+              "id": "Alternating_Deltoid_Raise",
+              "name": "alternating deltoid raise",
+              "sets": 3,
+              "reps": "12-15",
+              "rest": 60,
+              "note": "Control the tempo; raise to shoulder height without swinging."
+            },
+            {
+              "id": "Cable_Lying_Triceps_Extension",
+              "name": "cable lying triceps extension",
+              "sets": 3,
+              "reps": "10-12",
+              "rest": 75,
+              "note": "Keep elbows fixed and squeeze hard at full extension."
+            }
+          ],
+          "sourceProgram": "ppl-6",
+          "updatedAt": 1798215477734
+        },
+        {
+          "id": "tpl_ppl-6_pull-b_1e6c",
+          "name": "Pull B (Back Thickness)",
+          "ex": [
+            {
+              "id": "Bent_Over_Barbell_Row",
+              "name": "bent over barbell row",
+              "sets": 4,
+              "reps": "6-10",
+              "rest": 120,
+              "note": "Hinge to ~45°; pull bar to lower ribs and squeeze shoulder blades."
+            },
+            {
+              "id": "Chin-Up",
+              "name": "chin-up",
+              "sets": 3,
+              "reps": "6-10",
+              "rest": 120,
+              "note": "Start from full dead hang and pull chin cleanly over the bar."
+            },
+            {
+              "id": "Cable_Rear_Delt_Fly",
+              "name": "cable rear delt fly",
+              "sets": 3,
+              "reps": "15-20",
+              "rest": 60,
+              "note": "Sweep arms wide with slight elbow bend to hit rear delts."
+            },
+            {
+              "id": "Barbell_Shrug",
+              "name": "barbell shrug",
+              "sets": 3,
+              "reps": "10-12",
+              "rest": 75,
+              "note": "Lift shoulders straight up toward ears; pause for 1 second at top."
+            },
+            {
+              "id": "Alternate_Hammer_Curl",
+              "name": "alternate hammer curl",
+              "sets": 3,
+              "reps": "10-12",
+              "rest": 75,
+              "note": "Neutral grip targets brachialis and forearms; control the drop."
+            }
+          ],
+          "sourceProgram": "ppl-6",
+          "updatedAt": 1798215477734
+        },
+        {
+          "id": "tpl_ppl-6_legs-b_5dwg",
+          "name": "Legs B (Glute / Ham Focus)",
+          "ex": [
+            {
+              "id": "Barbell_Hip_Thrust",
+              "name": "barbell hip thrust",
+              "sets": 4,
+              "reps": "8-10",
+              "rest": 120,
+              "note": "Tuck chin, drive through heels, hold full glute squeeze for 1s."
+            },
+            {
+              "id": "Barbell_Walking_Lunge",
+              "name": "barbell walking lunge",
+              "sets": 3,
+              "reps": "10/leg",
+              "rest": 90,
+              "note": "Long steady strides; gently kiss back knee to the floor."
+            },
+            {
+              "id": "Ball_Leg_Curl",
+              "name": "ball leg curl",
+              "sets": 3,
+              "reps": "12-15",
+              "rest": 75,
+              "note": "Keep hips lifted high while pulling heels toward glutes."
+            },
+            {
+              "id": "Calf_Press_On_The_Leg_Press_Machine",
+              "name": "calf press on the leg press machine",
+              "sets": 4,
+              "reps": "12-15",
+              "rest": 60,
+              "note": "Full stretch at bottom for 1s, then press onto big toes."
+            },
+            {
+              "id": "Cable_Crunch",
+              "name": "cable crunch",
+              "sets": 3,
+              "reps": "12-15",
+              "rest": 60,
+              "note": "Round spine smoothly toward hips; keep hips locked in place."
+            }
+          ],
+          "sourceProgram": "ppl-6",
+          "updatedAt": 1798215477734
+        }
+      ],
+      "customEx": [],
+      "updatedAt": 1798215477741
+    }
+  },
+  "students": {
+    "stu_IgT5v5jUKvs": {
+      "id": "stu_IgT5v5jUKvs",
+      "trainerId": "8W0nJUr85f0vDeJS",
+      "name": "fds",
+      "goal": "342",
+      "unit": "kg",
+      "notes": "",
+      "status": "active",
+      "inviteTokenHash": "3b971845225997c66d90e8832b86bff57cf0195a1982153146685b015415a5ca",
+      "pinHash": "3e79233d26e648b03319224cda777585:57533b8d717892f422756663d21f4bc76befd300b96d34361289970316fba19b",
+      "pinSetAt": "2026-12-25T16:22:38.327Z",
+      "linkRevoked": false,
+      "sessionVersion": 2,
+      "createdAt": "2026-12-25T16:19:47.328Z",
+      "lastActiveAt": null,
+      "deleted": false
+    }
+  },
+  "schedules": {
+    "stu_IgT5v5jUKvs": {
+      "dailyOverrides": [],
+      "weeklyRules": [],
+      "monthlyCycles": []
+    }
+  },
+  "states": {
+    "stu_IgT5v5jUKvs": {
+      "state": {
+        "unit": "kg",
+        "restSec": 90,
+        "workouts": [],
+        "routines": [],
+        "bodyweight": [],
+        "measurements": [],
+        "customMeasurements": [],
+        "measurementEnabled": null,
+        "progressPhotos": [],
+        "dayNotes": {},
+        "feedbackNotes": [],
+        "weeklyCheckIns": [],
+        "active": null,
+        "customEx": [],
+        "exNotes": {},
+        "favEx": [],
+        "gymCards": [],
+        "lastGymCardId": null,
+        "week": {},
+        "dayPlan": {}
+      },
+      "rev": 1,
+      "wid": "w_ZRbPNYqS",
+      "updatedAt": 1798215587328
+    }
+  },
+  "mediaOwners": {}
+}

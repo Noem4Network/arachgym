@@ -2,6 +2,9 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation, useNavigationType } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from './store/useStore.js'
+import { useCoaching, extractInviteTokenFromUrl, savedStudentToken } from './store/useCoaching.js'
+import { setRemoteAuth } from './lib/api.js'
+import { coachingApi } from './lib/coaching-api.js'
 import { useUI } from './store/useUI.js'
 import { bindUI } from './components/ui.jsx'
 import { setWeightDecimals } from './lib/format.js'
@@ -31,6 +34,14 @@ import RestTimer from './components/RestTimer.jsx'
 import TimerFlash from './components/TimerFlash.jsx'
 import { openDeviceLinkRedeem } from './components/Passkeys.jsx'
 import Login from './views/Login.jsx'
+import InvitePinLogin from './views/InvitePinLogin.jsx'
+import TrainerSidebar from './components/TrainerSidebar.jsx'
+import TrainerHome from './views/TrainerHome.jsx'
+import ClientDetail from './views/ClientDetail.jsx'
+import TrainerTemplates from './views/TrainerTemplates.jsx'
+import TrainerCalendar from './views/TrainerCalendar.jsx'
+import StudentHome from './views/StudentHome.jsx'
+import StudentSchedule from './views/StudentSchedule.jsx'
 import MobileOnboarding from './views/MobileOnboarding.jsx'
 import Home from './views/Home.jsx'
 import CheckIn from './views/CheckIn.jsx'
@@ -84,6 +95,27 @@ function Shell() {
   useEffect(() => { setAlarmBuzzer(MOBILE && S.vibrate !== false && S.vibrateOnSilent ? buzzAsAlarm : null) }, [S.vibrate, S.vibrateOnSilent])
   const isGuest = useStore(s => s.isGuest())
   const needsMobileOnboarding = useStore(s => s.needsMobileOnboarding)
+  const coachingRole = useCoaching(s => s.role)
+  const inviteToken = useCoaching(s => s.inviteToken)
+  const setInviteToken = useCoaching(s => s.setInviteToken)
+  const applyMePayload = useCoaching(s => s.applyMePayload)
+  const startPolling = useCoaching(s => s.startPolling)
+  const isTrainer = coachingRole !== 'student'
+  const isStudent = coachingRole === 'student'
+
+  // Sync coaching role discovery when signed in
+  useEffect(() => {
+    if (!user || isGuest) return
+    let alive = true
+    coachingApi.me()
+      .then(me => {
+        if (!alive) return
+        applyMePayload(me)
+        startPolling()
+      })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [user?.id, isGuest, applyMePayload, startPolling])
   const langV = useLang()   // re-renders the whole shell when the language (pack) changes
   useEffect(() => { setNav(navigate) }, [navigate])
   const lastEditPath = useRef(loc.pathname)
@@ -188,9 +220,13 @@ function Shell() {
   }, [inWorkout])
   // The chat owns the bottom of the screen as well: its composer sits where the tabs would be.
   // The first-launch card has no tabs either: they changed the route behind it.
-  const noTabs = inWorkout || loc.pathname === '/coach' || needsMobileOnboarding
+  const noTabs = inWorkout || loc.pathname === '/coach' || needsMobileOnboarding || (!!inviteToken && !authed)
 
   const authed = user || isGuest
+  useEffect(() => {
+    document.body.classList.toggle('trainer-studio-shell', authed && isTrainer)
+    return () => document.body.classList.remove('trainer-studio-shell')
+  }, [authed, isTrainer])
   if (!ready && !authed) return (
     <motion.div
       id="app"
@@ -218,6 +254,7 @@ function Shell() {
       <AnimatedRadialBackground />
 
       {/* keyed on the route with AnimatePresence for silky page transitions */}
+      {authed && isTrainer && <TrainerSidebar />}
       <AnimatePresence mode="wait">
         <motion.div
           id="app"
@@ -226,12 +263,22 @@ function Shell() {
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           exit={{ opacity: 0, y: -5, filter: 'blur(2px)' }}
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className="vfade"
+          className={'vfade' + (authed && isTrainer ? ' trainer-main-viewport' : '')}
         >
           <ErrorBoundary>
-            {!authed ? <Login /> : needsMobileOnboarding ? <MobileOnboarding /> : (
+            {!authed ? (
+              inviteToken ? <InvitePinLogin token={inviteToken} onCancel={() => setInviteToken(null)} /> : <Login />
+            ) : needsMobileOnboarding ? <MobileOnboarding /> : (
               <Routes location={loc}>
-                <Route path="/home" element={<Home />} />
+                {/* Role-aware home */}
+                <Route path="/home" element={isStudent ? <StudentHome /> : isTrainer ? <TrainerHome /> : <Home />} />
+                {/* Trainer Studio routes */}
+                <Route path="/clients" element={isTrainer ? <TrainerHome /> : <Navigate to="/home" replace />} />
+                <Route path="/clients/:id" element={isTrainer ? <ClientDetail /> : <Navigate to="/home" replace />} />
+                <Route path="/calendar" element={isTrainer ? <TrainerCalendar /> : <Navigate to="/schedule" replace />} />
+                <Route path="/templates" element={isTrainer ? <TrainerTemplates /> : <Navigate to="/home" replace />} />
+                {/* Student Portal routes */}
+                <Route path="/schedule" element={isStudent ? <StudentSchedule /> : <Navigate to="/calendar" replace />} />
                 {/* Gym check-in — switched off in Settings, the route falls through to the
                     catch-all redirect below. */}
                 {S.checkIn !== false && <Route path="/checkin" element={<CheckIn />} />}
@@ -276,7 +323,13 @@ function Shell() {
 
 export default function App() {
   const boot = useStore(s => s.boot)
-  useEffect(() => { boot() }, [boot])
+  useEffect(() => {
+    const inv = extractInviteTokenFromUrl()
+    if (inv) useCoaching.getState().setInviteToken(inv)
+    const stTok = savedStudentToken()
+    if (stTok) setRemoteAuth('', stTok)
+    boot()
+  }, [boot])
   // Android system back — sheet, then page, then press-again-to-exit (see lib/back.js)
   useEffect(() => {
     let stop = null, gone = false
