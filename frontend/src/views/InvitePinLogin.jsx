@@ -41,7 +41,16 @@ export default function InvitePinLogin({ token, onCancel }) {
         setError(e.message || 'This invite link is invalid or has been revoked.')
       })
       .finally(() => { if (alive) setLoading(false) })
-    return () => { alive = false }
+    const exitToTrainer = async () => {
+    try { await coachingApi.studentLogout() } catch {}
+    storeStudentToken('')
+    setRemoteAuth('', null)
+    useCoaching.getState().setInviteToken(null)
+    useCoaching.getState().clearCoaching()
+    onCancel?.()
+  }
+
+  return () => { alive = false }
   }, [token])
 
   const submit = async (ev) => {
@@ -76,6 +85,15 @@ export default function InvitePinLogin({ token, onCancel }) {
     }
   }
 
+  const exitToTrainer = async () => {
+    try { await coachingApi.studentLogout() } catch {}
+    storeStudentToken('')
+    setRemoteAuth('', null)
+    useCoaching.getState().setInviteToken(null)
+    useCoaching.getState().clearCoaching()
+    onCancel?.()
+  }
+
   return (
     <div className="narrow coach-invite-wrap">
       <motion.div
@@ -98,7 +116,7 @@ export default function InvitePinLogin({ token, onCancel }) {
         <div className="card" style={{ marginTop: 18, textAlign: 'center' }}>
           <div style={{ color: 'var(--red)', fontWeight: 600, marginBottom: 8 }}>Invite Unavailable</div>
           <div className="muted small" style={{ marginBottom: 14 }}>{error}</div>
-          <Button variant="ghost" onClick={onCancel}>Go to Trainer Sign-In</Button>
+          <Button variant="ghost" onClick={exitToTrainer}>Go to Trainer Sign-In</Button>
         </div>
       ) : (
         <form className="card coach-pin-card" onSubmit={submit}>
@@ -128,7 +146,7 @@ export default function InvitePinLogin({ token, onCancel }) {
             {submitting ? 'Checking PIN…' : 'Open My Plan'}
           </Button>
           <div style={{ height: 8 }} />
-          <Button variant="ghost" size="sm" type="button" onClick={onCancel}>
+          <Button variant="ghost" size="sm" type="button" onClick={exitToTrainer}>
             Trainer Sign-In Instead
           </Button>
         </form>

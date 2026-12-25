@@ -4,7 +4,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { useCoaching } from '../store/useCoaching.js'
+import { useCoaching, storeStudentToken } from '../store/useCoaching.js'
+import { setRemoteAuth } from '../lib/api.js'
 import { useUI } from '../store/useUI.js'
 import { coachingApi } from '../lib/coaching-api.js'
 import { todayISO } from '../lib/format.js'
@@ -95,6 +96,17 @@ export default function StudentHome() {
   const studentProfile = useCoaching(s => s.studentProfile)
   const scheduleDays = useCoaching(s => s.studentScheduleDays)
   const loadMySchedule = useCoaching(s => s.loadMySchedule)
+  const clearCoaching = useCoaching(s => s.clearCoaching)
+  const setUser = useStore(s => s.setUser)
+
+  const handleStudentSignOut = async () => {
+    try { await coachingApi.studentLogout() } catch {}
+    storeStudentToken('')
+    setRemoteAuth('', null)
+    clearCoaching()
+    setUser(null)
+    nav('/home')
+  }
 
   useEffect(() => {
     loadMySchedule()
@@ -142,15 +154,18 @@ export default function StudentHome() {
           <h1>Hi, {studentProfile?.name || 'Athlete'}</h1>
           <div className="sub">{streak > 0 ? `${streak}-day streak · ` : ''}{formatShortDate(today)}</div>
         </div>
-        <Button size="sm" variant="tinted" onClick={() => openSheet(close => (
-          <WeeklyCheckInSheet
-            unit={studentProfile?.unit || S.unit || 'kg'}
-            onSubmitted={() => { pullState(); loadMySchedule() }}
-            close={close}
-          />
-        ))}>
-          Check-In
-        </Button>
+        <div className="row" style={{ gap: 8 }}>
+          <Button size="sm" variant="tinted" onClick={() => openSheet(close => (
+            <WeeklyCheckInSheet
+              unit={studentProfile?.unit || S.unit || 'kg'}
+              onSubmitted={() => { pullState(); loadMySchedule() }}
+              close={close}
+            />
+          ))}>
+            Check-In
+          </Button>
+          <Button size="sm" variant="ghost" onClick={handleStudentSignOut}>Sign out</Button>
+        </div>
       </div>
 
       {/* Weekly strip */}

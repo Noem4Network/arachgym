@@ -50,6 +50,7 @@ export const coachingApi = {
   markCheckInsSeen: studentId => api(`/api/trainer/students/${encodeURIComponent(studentId)}/checkins/seen`, { method: 'POST', body: JSON.stringify({}) }),
 
   // Student portal actions
+  studentLogout: () => api('/api/student/logout', { method: 'POST', body: JSON.stringify({}) }),
   submitStudentFeedback: data => api('/api/student/feedback', { method: 'POST', body: JSON.stringify(data) }),
   submitCheckIn: data => api('/api/student/checkin', { method: 'POST', body: JSON.stringify(data) }),
 }

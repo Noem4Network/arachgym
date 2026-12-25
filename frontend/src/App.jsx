@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation, useNavigationType } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from './store/useStore.js'
-import { useCoaching, extractInviteTokenFromUrl, savedStudentToken } from './store/useCoaching.js'
+import { useCoaching, extractInviteTokenFromUrl, savedStudentToken, storeStudentToken } from './store/useCoaching.js'
 import { setRemoteAuth } from './lib/api.js'
 import { coachingApi } from './lib/coaching-api.js'
 import { useUI } from './store/useUI.js'
@@ -110,6 +110,11 @@ function Shell() {
     coachingApi.me()
       .then(me => {
         if (!alive) return
+        if (me?.role === 'trainer' || me?.role === 'admin') {
+          // Ensure no stale student token overrides trainer requests
+          storeStudentToken('')
+          setRemoteAuth('', null)
+        }
         applyMePayload(me)
         startPolling()
       })

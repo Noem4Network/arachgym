@@ -718,10 +718,23 @@ export function createCoachingApi({
     const p = url.pathname;
     const method = req.method.toUpperCase();
 
-    // Let callers inspect student session / logout cleanly
-    if (method === 'POST' && p === '/api/logout') {
+    // Clear student cookie when someone logs in/registers as a trainer or logs out
+    if (method === 'POST' && (
+      p === '/api/logout' ||
+      p === '/api/login/password' ||
+      p === '/api/register/password' ||
+      p === '/api/login/verify' ||
+      p === '/api/register/verify'
+    )) {
       clearStudentCookie(res);
-      return false; // allow api/server.js to also clear trainer session
+      return false; // allow api/server.js to handle the trainer route
+    }
+
+    // Explicit student-only sign out (does not touch trainer session)
+    if (method === 'POST' && p === '/api/student/logout') {
+      clearStudentCookie(res);
+      json(res, 200, { ok: true });
+      return true;
     }
 
     // Only intercept /api/trainer/*, /api/invite/*, /api/student/*, and role-aware overrides
@@ -732,6 +745,41 @@ export function createCoachingApi({
 
     // Enhance /api/me for student sessions (and attach trainer profile for trainers)
     if (method === 'GET' && p === '/api/me') {
+      const hasStudentBearer = readBearer(req).includes('.');
+      if (hasStudentBearer) {
+        const ss = readStudentSession(req);
+        if (ss) {
+          const trainerProfile = db.trainerProfiles[ss.trainerId] || {};
+          json(res, 200, {
+            role: 'student',
+            user: { id: ss.student.id, name: ss.student.name, role: 'student' },
+            studentProfile: {
+              id: ss.student.id,
+              name: ss.student.name,
+              goal: ss.student.goal || '',
+              unit: ss.student.unit || 'kg',
+              trainerId: ss.trainerId,
+              studioName: trainerProfile.studioName || 'ArachGym Coaching',
+            },
+          });
+          return true;
+        }
+      }
+      const trainer = getTrainerUser(req);
+      if (trainer) {
+        const tp = getTrainerProfile(trainer);
+        json(res, 200, {
+          role: isAdminUser(trainer) ? 'admin' : 'trainer',
+          user: {
+            id: trainer.id,
+            name: trainer.name,
+            admin: isAdminUser(trainer),
+            role: isAdminUser(trainer) ? 'admin' : 'trainer',
+          },
+          trainerProfile: tp,
+        });
+        return true;
+      }
       const ss = readStudentSession(req);
       if (ss) {
         const trainerProfile = db.trainerProfiles[ss.trainerId] || {};
@@ -746,21 +794,6 @@ export function createCoachingApi({
             trainerId: ss.trainerId,
             studioName: trainerProfile.studioName || 'ArachGym Coaching',
           },
-        });
-        return true;
-      }
-      const trainer = getTrainerUser(req);
-      if (trainer) {
-        const tp = getTrainerProfile(trainer);
-        json(res, 200, {
-          role: isAdminUser(trainer) ? 'admin' : 'trainer',
-          user: {
-            id: trainer.id,
-            name: trainer.name,
-            admin: isAdminUser(trainer),
-            role: isAdminUser(trainer) ? 'admin' : 'trainer',
-          },
-          trainerProfile: tp,
         });
         return true;
       }
