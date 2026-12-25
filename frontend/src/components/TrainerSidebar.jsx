@@ -1,6 +1,7 @@
 // frontend/src/components/TrainerSidebar.jsx
 // Persistent desktop left sidebar (>= 1024px) for the Trainer Studio workspace
 // with active-client context switcher.
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useCoaching } from '../store/useCoaching.js'
 import ArachGymLogo from './ArachGymLogo.jsx'
@@ -23,6 +24,16 @@ export default function TrainerSidebar() {
   const activeStudent = useCoaching(s => s.activeStudent)
   const selectStudent = useCoaching(s => s.selectStudent)
 
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem('ag_sidebar_collapsed') === '1' } catch { return false }
+  })
+
+  useEffect(() => {
+    document.body.classList.toggle('trainer-sidebar-collapsed', collapsed)
+    try { localStorage.setItem('ag_sidebar_collapsed', collapsed ? '1' : '0') } catch {}
+    return () => document.body.classList.remove('trainer-sidebar-collapsed')
+  }, [collapsed])
+
   const activeClients = roster.filter(s => s.status !== 'archived')
 
   const handleClientSwitch = async (id) => {
@@ -36,16 +47,39 @@ export default function TrainerSidebar() {
   }
 
   return (
-    <aside className="trainer-sidebar" aria-label="Trainer studio navigation">
-      <div className="trainer-brand" onClick={() => nav('/clients')} role="button" tabIndex={0}>
-        <ArachGymLogo size={34} variant="badge" />
-        <div>
-          <div className="trainer-wordmark">
-            <span>Arach</span><span className="accent">Gym</span>
+    <>
+      {collapsed && (
+        <button
+          type="button"
+          className="trainer-sidebar-expand"
+          onClick={() => setCollapsed(false)}
+          aria-label="Open navigation sidebar"
+          title="Open sidebar"
+        >
+          <Icon name="list" />
+        </button>
+      )}
+      <aside className={'trainer-sidebar' + (collapsed ? ' is-collapsed' : '')} aria-label="Trainer studio navigation">
+        <div className="trainer-brand-row">
+          <div className="trainer-brand" onClick={() => nav('/clients')} role="button" tabIndex={0}>
+            <ArachGymLogo size={34} variant="badge" />
+            <div>
+              <div className="trainer-wordmark">
+                <span>Arach</span><span className="accent">Gym</span>
+              </div>
+              <div className="trainer-studio-sub">{trainerProfile?.studioName || 'Coach Studio'}</div>
+            </div>
           </div>
-          <div className="trainer-studio-sub">{trainerProfile?.studioName || 'Coach Studio'}</div>
+          <button
+            type="button"
+            className="trainer-collapse-btn"
+            onClick={() => setCollapsed(true)}
+            aria-label="Collapse sidebar"
+            title="Full screen"
+          >
+            «
+          </button>
         </div>
-      </div>
 
       <div className="trainer-client-switcher">
         <label className="trainer-switch-label" htmlFor="trainer-client-select">Active Client</label>
@@ -106,6 +140,7 @@ export default function TrainerSidebar() {
           </button>
         </div>
       )}
-    </aside>
+      </aside>
+    </>
   )
 }
