@@ -218,15 +218,14 @@ function Shell() {
     document.body.classList.toggle('no-tabbar', inWorkout)
     return () => document.body.classList.remove('no-tabbar')
   }, [inWorkout])
+  const authed = user || isGuest
   // The chat owns the bottom of the screen as well: its composer sits where the tabs would be.
   // The first-launch card has no tabs either: they changed the route behind it.
-  const noTabs = inWorkout || loc.pathname === '/coach' || needsMobileOnboarding || (!!inviteToken && !authed)
-
-  const authed = user || isGuest
+  const noTabs = inWorkout || loc.pathname === '/coach' || needsMobileOnboarding || !!inviteToken
   useEffect(() => {
-    document.body.classList.toggle('trainer-studio-shell', authed && isTrainer)
+    document.body.classList.toggle('trainer-studio-shell', authed && isTrainer && !inviteToken)
     return () => document.body.classList.remove('trainer-studio-shell')
-  }, [authed, isTrainer])
+  }, [authed, isTrainer, inviteToken])
   if (!ready && !authed) return (
     <motion.div
       id="app"
@@ -254,7 +253,7 @@ function Shell() {
       <AnimatedRadialBackground />
 
       {/* keyed on the route with AnimatePresence for silky page transitions */}
-      {authed && isTrainer && <TrainerSidebar />}
+      {authed && isTrainer && !inviteToken && <TrainerSidebar />}
       <AnimatePresence mode="wait">
         <motion.div
           id="app"
@@ -263,12 +262,12 @@ function Shell() {
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           exit={{ opacity: 0, y: -5, filter: 'blur(2px)' }}
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className={'vfade' + (authed && isTrainer ? ' trainer-main-viewport' : '')}
+          className={'vfade' + (authed && isTrainer && !inviteToken ? ' trainer-main-viewport' : '')}
         >
           <ErrorBoundary>
-            {!authed ? (
-              inviteToken ? <InvitePinLogin token={inviteToken} onCancel={() => setInviteToken(null)} /> : <Login />
-            ) : needsMobileOnboarding ? <MobileOnboarding /> : (
+            {inviteToken ? (
+              <InvitePinLogin token={inviteToken} onCancel={() => setInviteToken(null)} />
+            ) : !authed ? <Login /> : needsMobileOnboarding ? <MobileOnboarding /> : (
               <Routes location={loc}>
                 {/* Role-aware home */}
                 <Route path="/home" element={isStudent ? <StudentHome /> : isTrainer ? <TrainerHome /> : <Home />} />

@@ -11,11 +11,29 @@ const STUDENT_TOKEN_KEY = 'ag_student_token'
 export function extractInviteTokenFromUrl() {
   try {
     const sp = new URLSearchParams(window.location.search)
-    const tok = sp.get('invite')
+    let tok = sp.get('invite')
+    let changedSearch = false
     if (tok && tok.length >= 8) {
       sp.delete('invite')
+      changedSearch = true
+    }
+    let nextHash = window.location.hash || ''
+    if (!tok && nextHash.includes('?')) {
+      const qIdx = nextHash.indexOf('?')
+      const hashPath = nextHash.slice(0, qIdx)
+      const hsp = new URLSearchParams(nextHash.slice(qIdx + 1))
+      const hTok = hsp.get('invite')
+      if (hTok && hTok.length >= 8) {
+        tok = hTok
+        hsp.delete('invite')
+        const hs = hsp.toString()
+        nextHash = hashPath + (hs ? '?' + hs : '')
+        changedSearch = true
+      }
+    }
+    if (tok && tok.length >= 8 && changedSearch) {
       const nextSearch = sp.toString()
-      const nextUrl = window.location.pathname + (nextSearch ? '?' + nextSearch : '') + window.location.hash
+      const nextUrl = window.location.pathname + (nextSearch ? '?' + nextSearch : '') + nextHash
       window.history.replaceState({}, '', nextUrl)
       return tok
     }
