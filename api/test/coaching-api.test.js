@@ -129,6 +129,7 @@ test('full trainer -> student invite/PIN -> schedule -> checkin -> delta sync fl
     assert.equal(afterRev.status, 401)
   } finally {
     server.close()
+    coaching.close()
     fs.rmSync(tmp, { recursive: true, force: true })
   }
 })

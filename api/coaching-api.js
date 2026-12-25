@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { atomicWrite as durableWrite } from './durable.js';
+import { openCoachingSqlStore } from './coaching-db-sql.js';
 
 export const STUDENT_WRITABLE_KEYS = Object.freeze([
   'workouts',
@@ -426,38 +427,22 @@ export function createCoachingApi({
   const mediaDir = path.join(dataDir, 'media');
   fs.mkdirSync(mediaDir, { recursive: true });
 
-  let secret;
-  if (fs.existsSync(secretFile)) {
-    secret = fs.readFileSync(secretFile, 'utf8').trim();
-  } else {
-    secret = crypto.randomBytes(32).toString('hex');
-    fs.writeFileSync(secretFile, secret, { mode: 0o600 });
-  }
+  const sqlStore = openCoachingSqlStore({
+    dataDir,
+    legacyJsonFile: dbFile,
+    legacySecretFile: secretFile,
+  });
+
+  const secret = sqlStore.getOrCreateSecret();
 
   const secureFlag = /^https:/i.test(origin) ? ' Secure;' : '';
   const sameSite = /^https:/i.test(origin) ? ' SameSite=None;' : ' SameSite=Lax;';
   const STUDENT_COOKIE = 'ag_student_session';
 
-  let db = {
-    trainerProfiles: {}, // trainerId -> { studioName, bio, defaultUnit, updatedAt }
-    templates: {},       // trainerId -> { routines: [], customEx: [], updatedAt }
-    students: {},        // studentId -> student record
-    schedules: {},       // studentId -> { dailyOverrides: [], weeklyRules: [], monthlyCycles: [] }
-    states: {},          // studentId -> { state, rev, wid, updatedAt }
-    mediaOwners: {},     // hash -> { trainerId, studentId, contentType, size, createdAt }
-  };
-
-  if (fs.existsSync(dbFile)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
-      db = { ...db, ...parsed };
-    } catch (e) {
-      console.error('[coaching-api] Failed to load coaching-db.json:', e.message);
-    }
-  }
+  let db = sqlStore.loadAll();
 
   function saveDb() {
-    durableWrite(dbFile, JSON.stringify(db, null, 2));
+    sqlStore.saveAll(db);
   }
 
   // In-memory rate limiter for PIN verification
@@ -1573,5 +1558,6 @@ export function createCoachingApi({
     getMediaLimits,
     readStudentSession,
     STUDENT_WRITABLE_KEYS,
+    close: () => sqlStore.close(),
   };
 }

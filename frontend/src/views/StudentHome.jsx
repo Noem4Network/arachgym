@@ -11,6 +11,7 @@ import { coachingApi } from '../lib/coaching-api.js'
 import { todayISO } from '../lib/format.js'
 import { calcStreak, formatShortDate, formatWeekdayShort, isoAddDays, startOfWeekISO } from '../lib/schedule.js'
 import { resolvePrescribedEx } from '../lib/starter-programs.js'
+import { startStudentTodayWorkout } from '../lib/student-launch.js'
 import { Thumb } from '../components/Media.jsx'
 import { Button } from '../components/ui.jsx'
 
@@ -91,7 +92,6 @@ export default function StudentHome() {
 
   const S = useStore(s => s.S)
   const pullState = useStore(s => s.pullState)
-  const beginWorkout = useStore(s => s.beginWorkout)
 
   const studentProfile = useCoaching(s => s.studentProfile)
   const scheduleDays = useCoaching(s => s.studentScheduleDays)
@@ -127,23 +127,7 @@ export default function StudentHome() {
   )
 
   const startTodayWorkout = () => {
-    if (!todayPlan || todayPlan.isEmpty || todayPlan.isRest) {
-      nav('/schedule')
-      return
-    }
-    if (typeof beginWorkout === 'function') {
-      const r = {
-        id: todayPlan.templateId || todayPlan.id || `assigned_${today}`,
-        name: todayPlan.title || 'Assigned Workout',
-        ex: prescribedList.map(p => ({ id: p.id, sets: p.sets, reps: p.reps, rest: p.rest, note: p.note })),
-        programLocked: true,
-      }
-      beginWorkout(r)
-      nav('/workout')
-    } else {
-      toast('Opening workout…')
-      nav('/workout')
-    }
+    startStudentTodayWorkout({ nav, toast })
   }
 
   return (
@@ -222,7 +206,7 @@ export default function StudentHome() {
         <div style={{ marginTop: 14 }}>
           {todayPlan && !todayPlan.isEmpty && !todayPlan.isRest ? (
             <Button variant="primary" icon="play" onClick={startTodayWorkout}>
-              {todayPlan.completed ? 'View / Log Again' : 'Start Today’s Workout'}
+              {S.active ? 'Resume Workout' : todayPlan.completed ? 'Log Today’s Workout Again' : 'Start Today’s Workout'}
             </Button>
           ) : (
             <Button variant="tinted" onClick={() => nav('/schedule')}>View Full Schedule</Button>

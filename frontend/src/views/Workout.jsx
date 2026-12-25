@@ -3,6 +3,8 @@ import SwipeCards from '../components/SwipeCards.jsx'
 import SwipeRow from '../components/SwipeRow.jsx'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
+import { useCoaching } from '../store/useCoaching.js'
+import { startStudentTodayWorkout } from '../lib/student-launch.js'
 import { workoutControls } from '../lib/workout-controls.js'
 import { useUI } from '../store/useUI.js'
 import { exOr, betterWeight } from '../lib/exercises.js'
@@ -56,6 +58,36 @@ const HOLD_KEY_GRACE_MS = 1500
 function StartChooser() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
+  const role = useCoaching(s => s.role)
+  const studentProfile = useCoaching(s => s.studentProfile)
+  const studentScheduleDays = useCoaching(s => s.studentScheduleDays)
+  const isStudent = role === 'student'
+  const allowFreestyle = !isStudent || !!studentProfile?.allowFreestyle
+  const assignedToday = isStudent ? studentScheduleDays?.[todayISO()] : null
+
+  if (isStudent && !allowFreestyle) {
+    const hasPlan = assignedToday && !assignedToday.isEmpty && !assignedToday.isRest && (assignedToday.prescribedExercises || []).length > 0
+    return <div className="narrow">
+      <div className="hdr">
+        <div>
+          <h1>{t('Today’s workout')}</h1>
+          <div className="sub">{t(DAYN[new Date().getDay()])} · {hasPlan ? assignedToday.title : assignedToday?.isRest ? t('Rest day') : t('No workout assigned yet')}</div>
+        </div>
+      </div>
+      {hasPlan ? <div className="card" style={{ borderColor: 'var(--acc)' }}>
+        <h2 className="accent">{t("Today's plan")}</h2>
+        <div className="big" style={{ marginBottom: 4 }}>{assignedToday.title}</div>
+        <div className="muted small" style={{ marginBottom: 12 }}>{exCount((assignedToday.prescribedExercises || []).length)}</div>
+        {assignedToday.coachNote && <div className="small muted" style={{ marginBottom: 12 }}>{assignedToday.coachNote}</div>}
+        <Button variant="primary" icon="play" onClick={() => startStudentTodayWorkout({ nav, toast: useUI.getState().toast })}>{t('Start Today’s Workout')}</Button>
+      </div> : <div className="card" style={{ textAlign: 'center', padding: 24 }}>
+        <div className="big" style={{ marginBottom: 6 }}>{assignedToday?.isRest ? t('Rest Day') : t('No workout scheduled today')}</div>
+        <div className="muted small" style={{ marginBottom: 14 }}>{t('Your trainer controls your training plan. Check your schedule for upcoming workouts.')}</div>
+        <Button variant="tinted" onClick={() => nav('/schedule')}>{t('View Schedule')}</Button>
+      </div>}
+    </div>
+  }
+
   const todayIds = effectiveRoutineIds(S, todayISO())
   const todayRoutines = effectiveRoutines(S, todayISO())
   const todayName = todayRoutines.map(r => r.name).join(' + ')
@@ -78,8 +110,8 @@ function StartChooser() {
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
         <span className="tag acc">{t('Start')}</span></div>)}</div></>}
     <div style={{ height: 14 }} />
-    <Button icon="shuffle" onClick={() => startFlow([])}>{t('Freestyle workout (pick as you go)')}</Button>
-    {!S.routines.length && <><div style={{ height: 10 }} /><Button variant="primary" onClick={() => nav('/plan')}>{t('Build a plan first')}</Button></>}
+    {allowFreestyle && <Button icon="shuffle" onClick={() => startFlow([])}>{t('Freestyle workout (pick as you go)')}</Button>}
+    {!isStudent && !S.routines.length && <><div style={{ height: 10 }} /><Button variant="primary" onClick={() => nav('/plan')}>{t('Build a plan first')}</Button></>}
   </div>
 }
 

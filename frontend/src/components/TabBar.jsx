@@ -2,8 +2,9 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useStore } from '../store/useStore.js'
 import { useCoaching } from '../store/useCoaching.js'
+import { useUI } from '../store/useUI.js'
 import { effectiveRoutineIds, effectiveRoutines } from '../lib/history.js'
-import { resolvePrescribedEx } from '../lib/starter-programs.js'
+import { startStudentTodayWorkout } from '../lib/student-launch.js'
 import { todayISO } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
@@ -36,10 +37,9 @@ export default function TabBar({ onStart }) {
   const user = useStore(s => s.user)
   const isGuest = useStore(s => s.isGuest())
   const role = useCoaching(s => s.role)
-  const studentScheduleDays = useCoaching(s => s.studentScheduleDays)
-  const beginWorkout = useStore(s => s.beginWorkout)
   const isStudent = role === 'student'
   const isTrainer = role !== 'student'
+  const toast = useUI(s => s.toast)
   // With the connection banner switched off, a sync problem shows as a dot on Home, the tab
   // Settings lives under (#369, #330).
   const trouble = useConnectionTrouble()
@@ -51,15 +51,8 @@ export default function TabBar({ onStart }) {
   const startWorkout = () => {
     if (!S.active) {
       if (isStudent) {
-        const plan = studentScheduleDays?.[todayISO()]
-        if (plan && !plan.isEmpty && !plan.isRest && Array.isArray(plan.prescribedExercises) && plan.prescribedExercises.length) {
-          const ex = plan.prescribedExercises.map(resolvePrescribedEx).filter(Boolean).map(p => ({ id: p.id, sets: p.sets, reps: p.reps, rest: p.rest, note: p.note }))
-          if (typeof beginWorkout === 'function') {
-            beginWorkout({ id: plan.templateId || plan.id || `assigned_${todayISO()}`, name: plan.title || 'Assigned Workout', ex, programLocked: true })
-          }
-          nav('/workout')
-          return
-        }
+        startStudentTodayWorkout({ nav, toast })
+        return
       }
       // A weekday can hold several routines; start the combined session if any of them has
       // exercises, otherwise fall through to the picker.
